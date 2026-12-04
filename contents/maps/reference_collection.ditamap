@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 1.3 Map//EN" "map.dtd">
+<map xml:lang="de-DE">
+  <title>Reference collection</title>
+  <!-- Zeilen mit shared/ erst einkommentieren, wenn B unter contents/shared/
+       eingebunden ist (siehe README). -->
+  <topicgroup>
+    <topicmeta>
+      <navtitle>Names</navtitle>
+    </topicmeta>
+    <mapref href="project.names.ditamap"/>
+    <mapref href="../shared/contents/maps/sh.names.ditamap"/>
+  </topicgroup>
+  <topicgroup>
+    <topicmeta>
+      <navtitle>Images</navtitle>
+    </topicmeta>
+    <mapref href="images.ditamap"/>
+    <mapref href="../shared/contents/maps/sh.images.ditamap"/>
+  </topicgroup>
+  <topicgroup>
+    <topicmeta>
+      <navtitle>Links</navtitle>
+    </topicmeta>
+    <mapref href="links.external.ditamap"/>
+    <mapref href="../shared/contents/maps/sh.links.external.ditamap"/>
+    <mapref href="links.internal.ditamap"/>
+  </topicgroup>
+  <mapref href="../shared/contents/maps/sh.fragments.ditamap"/>
+  <mapref href="../shared/contents/maps/sh.regulations.ditamap"/>
+</map>

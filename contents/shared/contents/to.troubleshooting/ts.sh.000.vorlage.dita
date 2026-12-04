@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE troubleshooting PUBLIC "-//OASIS//DTD DITA 1.3 Troubleshooting//EN" "troubleshooting.dtd">
+<troubleshooting id="ts.sh.000" xml:lang="de-DE">
+  <title>[Thema]</title>
+  <prolog>
+    <metadata>
+      <audience type="" job="" experiencelevel=""/>
+      <othermeta name="status" content="draft"/>
+      <othermeta name="lifecycle-stage" content=""/>
+    </metadata>
+  </prolog>
+  <troublebody>
+    <condition>
+      <p>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</p>
+    </condition>
+    <troubleSolution>
+      <cause>
+        <p>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</p>
+      </cause>
+      <remedy>
+        <steps>
+          <step><cmd>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</cmd></step>
+        </steps>
+      </remedy>
+    </troubleSolution>
+  </troublebody>
+</troubleshooting>

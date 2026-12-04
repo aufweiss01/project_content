@@ -3,21 +3,33 @@
 merge_names.py - Modul A (document_content)
 
 Fuehrt VOR C's --root-Pruefung UND vor dem G/H-Build EINMALIG einen Merge
-von A's project_names.ditamap mit B's shared_names.ditamap durch und
-ueberschreibt project_names.ditamap in-place - NUR im CI-Checkout, das
-Ergebnis wird nie zurueck committet/gepusht.
+von A's Names-Map mit B's Names-Map durch und ueberschreibt A's Names-Map
+in-place - NUR im CI-Checkout, das Ergebnis wird nie zurueck
+committet/gepusht.
 
-Wichtig: EIN Merge-Lauf genuegt. project_names.ditamap ist bereits ueber
-reusables.ditamap per mapref in project_content.ditamap eingehaengt - das
-ist dieselbe Kette, die sowohl C's "dita -v -i docs/project_content.ditamap
---root" als auch G's/H's Build durchlaufen. Beide sehen das gemergte
-Ergebnis danach automatisch ueber den normalen DITA-OT-mapref-Mechanismus -
-kein separater Merge-Lauf oder eigener Dateipfad fuer C vs. G/H noetig.
+Pfade ab DITA-009/DITA-004 (Konfigurationsprotokoll v29-v31):
+    A: contents/maps/project.names.ditamap
+    B: contents/shared/contents/maps/sh.names.ditamap  (B als Submodul
+       unter contents/shared/)
+Das Skript erwartet keine festen Dateinamen; es braucht nur zwei Maps mit
+<map>-Wurzel und direkten <keydef>-Kindern.
 
-Regel (Konfigurationsprotokoll v17, Abschnitt 6, companyname-Override):
+Wichtig: EIN Merge-Lauf genuegt. A's Names-Map ist ueber
+contents/maps/reference_collection.ditamap per mapref in die Hauptmap
+contents/project_content.ditamap eingehaengt - das ist dieselbe Kette, die
+sowohl C's --root-Pruefung als auch G's/H's Build durchlaufen. Beide sehen
+das gemergte Ergebnis danach automatisch ueber den normalen
+DITA-OT-mapref-Mechanismus - kein separater Merge-Lauf oder eigener
+Dateipfad fuer C vs. G/H noetig.
+
+Regel (Konfigurationsprotokoll, Abschnitt 6, companyname-Override):
 A gewinnt bei ueberschneidenden keydef-keys. B liefert zusaetzlich alle
 Keys, die es nur in B gibt. Funktioniert generisch fuer beliebige Keys
-(nicht nur companyname) - MIT EINER BEKANNTEN GRENZE:
+(nicht nur companyname). Seit Option C (DITA-003) fuehrt A in der Regel
+nur die produktbezogenen Namen; kundenweite Namen stehen in A nur, wenn
+das Produkt abweicht - dann gewinnt A. Kommentare in A's Map (z. B. das
+auskommentierte Muster der kundenweiten Namen) entfallen im Ergebnis;
+das betrifft nur den CI-Checkout.
 
 Bekannte Grenze: Wenn ein einzelnes <keydef keys="..."> mehrere Keys
 traegt und diese Keys sich TEILWEISE zwischen A und B ueberschneiden
@@ -38,8 +50,8 @@ dieses Skript selbst prueft das nicht und laeuft bedingungslos, wenn
 aufgerufen.
 
 Aufruf:
-    python merge_names.py --a docs/reuse/project_names.ditamap \
-                           --b <pfad-zu-shared_names.ditamap-in-B> \
+    python merge_names.py --a contents/maps/project.names.ditamap \
+                           --b contents/shared/contents/maps/sh.names.ditamap \
                            [--out <ziel, Default: ueberschreibt --a>]
 
 Exit-Code:
@@ -143,10 +155,12 @@ def schreibe_ergebnis(a_pfad, ziel_pfad, finale_keydefs):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Modul A - Merge von project_names.ditamap mit B's shared_names.ditamap."
+        description="Modul A - Merge von A's project.names.ditamap mit B's sh.names.ditamap (A gewinnt)."
     )
-    parser.add_argument("--a", required=True, help="Pfad zu A's project_names.ditamap")
-    parser.add_argument("--b", required=True, help="Pfad zu B's shared_names.ditamap")
+    parser.add_argument("--a", required=True,
+                        help="Pfad zu A's Names-Map (contents/maps/project.names.ditamap)")
+    parser.add_argument("--b", required=True,
+                        help="Pfad zu B's Names-Map (contents/shared/contents/maps/sh.names.ditamap)")
     parser.add_argument("--out", default=None, help="Zielpfad, Default: ueberschreibt --a")
     args = parser.parse_args()
 

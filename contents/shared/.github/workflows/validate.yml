@@ -1,0 +1,84 @@
+name: validierung
+
+# Trigger (Konfigurationsprotokoll Abschnitt 6) - siehe A's validate.yml
+# fuer die Begruendung:
+# - pull_request auf develop: "Push"-Trigger (inkrementell, gate fuer den
+#   Merge).
+# - pull_request auf main: PRs von develop oder hotfix/* nach main. Der Job
+#   "validierung" ist in main-protect erforderlicher Check. Die Dateiliste
+#   fuer Modul D (git diff base.sha..head.sha) bleibt dabei sinnvoll: bei
+#   hotfix/* sind das genau die noch ungeprueften Hotfix-Aenderungen, bei
+#   develop die Aenderungen seit dem letzten Stand von main.
+# - push auf develop: "Merge"-Trigger (vollstaendiger Scan nach dem Merge).
+#
+# Pfade ab DITA-003 (Struktur aus DITA-001): Hauptmap
+# contents/shared_content.ditamap (bisher reuse/reusables.ditamap),
+# Termbase termbase.sh.tbx (bisher shared_termbase.tbx).
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+jobs:
+  validierung:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      # Kontoname in den uses:-Zeilen (Konto, in dem C bis H liegen) setzt
+      # modul_b.bat beim Anlegen ein (Abfrage oder Parameter); in der
+      # Vorlage steht nur ein Platzhalter. Kann in "uses:" nicht per
+      # Ausdruck eingesetzt werden (GitHub-Einschraenkung).
+      - name: Modul C - DTD-/Referenzpruefung
+        uses: aufweiss01/dita_validation/.github/actions/validate@v1.0.1
+        with:
+          pfad: .
+          root: contents/shared_content.ditamap
+
+      - name: Pruefmodus fuer Modul D ermitteln (Push vs. Merge, Abschnitt 8)
+        id: d-modus
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            DATEIEN=$(git diff --name-only "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}" -- '*.dita' '*.ditamap' | tr '\n' ' ')
+            echo "dateien=$DATEIEN" >> "$GITHUB_OUTPUT"
+          else
+            echo "dateien=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Modul D - Linkpruefung
+        uses: aufweiss01/link_validation/.github/actions/validate@v1.0.0
+        with:
+          pfad: .
+          dateien: ${{ steps.d-modus.outputs.dateien }}
+          timeout: '10'
+
+      # E und F sind optional (Abschnitt 5) und werden nur aufgerufen, wenn
+      # das Repository die zugehoerige Variable gesetzt hat
+      # (vars.USE_MODULE_E / vars.USE_MODULE_F, Abschnitt 6). Konstellation
+      # "B allein" (Abschnitt 6): B's eigene Dateien liegen an derselben
+      # Stelle, an der A seine erwarten wuerde - daher dieselbe einfache
+      # Form wie bei A, kein Sonderfall noetig.
+      - name: Modul E - Metadatenpruefung
+        if: vars.USE_MODULE_E == 'true'
+        uses: aufweiss01/metadata_validation/.github/actions/validate@v1.0.0
+        with:
+          pfad-a: .
+          pfad-b: ''
+
+      # F setzt den Termbase-Namen von B nicht fest voraus (Input
+      # geteilte-termbase ohne Standardwert, geprueft in DITA-003);
+      # projekt-termbase wird fuer "B allein" ausdruecklich leer uebergeben.
+      - name: Modul F - Terminologiepruefung
+        if: vars.USE_MODULE_F == 'true'
+        uses: aufweiss01/terminology_validation/.github/actions/validate@v1.0.0
+        with:
+          projekt-termbase: ''
+          geteilte-termbase: termbase.sh.tbx
+          pfad: .
+
+      # B selbst ruft merge_names.py nicht auf - das laeuft ausschliesslich
+      # in A's Pipeline (Abschnitt 6/7 B).

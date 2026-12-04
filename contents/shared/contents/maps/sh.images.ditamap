@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 1.3 Map//EN" "map.dtd">
+<map xml:lang="de-DE">
+  <title>Kundenweite Bilder (Keys)</title>
+  <keydef keys="sh.im.warn" href="../images/im.sh.000.warn.png" format="png"/>
+</map>

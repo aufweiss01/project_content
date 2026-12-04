@@ -1,0 +1,3 @@
+# DITA-OT-Einstellungen fuer Laeufe mit dem Befehl "dita" aus diesem Ordner.
+# Verhindert, dass DITA-OT Quelldateien ueberschreibt (Protokoll v31, Abschnitt 4).
+clean-preprocess.use-result-filename=false

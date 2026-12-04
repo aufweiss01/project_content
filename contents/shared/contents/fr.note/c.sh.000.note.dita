@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA 1.3 Concept//EN" "concept.dtd">
+<concept id="c.sh.000" xml:lang="de-DE">
+  <title>Kundenweite allgemeine Hinweise</title>
+  <prolog>
+    <metadata>
+      <audience type="" job="" experiencelevel=""/>
+      <othermeta name="status" content="draft"/>
+      <othermeta name="lifecycle-stage" content=""/>
+    </metadata>
+  </prolog>
+  <conbody>
+    <!-- Beispiel, einbindbar per conkeyref="sh.[thema]/beispiel" (Schluessel aus sh.fragments.ditamap) -->
+    <note type="tip" id="beispiel">Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</note>
+  </conbody>
+</concept>
