@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 1.3 Map//EN" "map.dtd">
-<map xml:lang="de-DE">
-  <title>Kundenweite Fragmentsammlungen (Keys)</title>
-  <!-- Muster - je echter Sammlung ein keydef, Schluessel sh.[thema]
-       aus dem Thementeil des Dateinamens, z. B.:
-  <keydef keys="sh.warn.electrical" href="../fr.warn/c.sh.004.warn.electrical.dita"/>
-  -->
-</map>
