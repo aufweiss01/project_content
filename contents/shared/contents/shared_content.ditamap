@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 1.3 Map//EN" "map.dtd">
+<map xml:lang="de-DE">
+  <title>shared_content</title>
+  <topicmeta>
+    <othermeta name="doc-id" content=""/>
+    <othermeta name="doc-type" content=""/>
+  </topicmeta>
+  <mapref href="maps/sh.names.ditamap"/>
+  <mapref href="maps/project.names.ditamap"/>
+  <mapref href="maps/sh.images.ditamap"/>
+  <mapref href="maps/sh.fragments.ditamap"/>
+  <mapref href="maps/sh.links.external.ditamap"/>
+  <mapref href="maps/sh.regulations.ditamap"/>
+  <topicref href="to.concept/c.sh.001.titlepage.dita" outputclass="titlepage" toc="no"/>
+  <topicref href="to.concept/c.sh.002.imprint.dita" outputclass="imprint"/>
+  <topicref href="to.concept/c.sh.000.vorlage.dita"/>
+  <topicref href="to.task/t.sh.000.vorlage.dita"/>
+  <topicref href="to.machinery_task/mt.sh.000.vorlage.dita"/>
+  <topicref href="to.reference/r.sh.000.vorlage.dita"/>
+  <topicref href="to.troubleshooting/ts.sh.000.vorlage.dita"/>
+</map>

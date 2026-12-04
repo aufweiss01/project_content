@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE task PUBLIC "-//OASIS//DTD DITA 1.3 Machinery Task//EN" "machineryTask.dtd">
+<task id="mt.000" xml:lang="de-DE">
+  <title>[Thema]</title>
+  <prolog>
+    <metadata>
+      <audience type="" job="" experiencelevel=""/>
+      <othermeta name="status" content="draft"/>
+      <othermeta name="lifecycle-stage" content=""/>
+    </metadata>
+  </prolog>
+  <taskbody>
+    <!-- Voraussetzungen. Reihenfolge fest: reqconds, reqpers, supequip,
+         supplies, spares, safety. Jedes Element ist optional - nicht
+         benoetigte loeschen. "Keine ..." statt Liste: noconds, nosupeq,
+         nosupply, nospares, nosafety (leere Elemente). -->
+    <prelreqs>
+      <reqconds>
+        <reqcond>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</reqcond>
+      </reqconds>
+      <reqpers>
+        <personnel>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</personnel>
+        <perskill>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</perskill>
+        <esttime>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</esttime>
+      </reqpers>
+      <supequip>
+        <supeqli>
+          <supequi>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</supequi>
+        </supeqli>
+      </supequip>
+      <supplies>
+        <supplyli>
+          <supply>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</supply>
+        </supplyli>
+      </supplies>
+      <spares>
+        <sparesli>
+          <spare>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</spare>
+        </sparesli>
+      </spares>
+      <safety>
+        <!-- Warnhinweise als hazardstatement, z. B. aus shared_content per
+             conkeyref="sh.[thema]/[element-id]"; einbindendes Element leer lassen. -->
+        <safecond>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</safecond>
+      </safety>
+    </prelreqs>
+    <steps>
+      <step><cmd>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</cmd></step>
+    </steps>
+    <!-- Abschliessende Massnahmen (z. B. Maschine wieder in Betrieb nehmen).
+         Optional - bei Nichtbedarf loeschen. -->
+    <closereqs>
+      <reqconds>
+        <reqcond>Platzhaltertext - durch echten Baustein ersetzen oder loeschen.</reqcond>
+      </reqconds>
+    </closereqs>
+  </taskbody>
+</task>
