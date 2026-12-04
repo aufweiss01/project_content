@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA 1.3 Concept//EN" "concept.dtd">
 <concept id="c.000" xml:lang="de-DE">
-  <title>[Thema]</title>
+  <title>Test-Topic</title>
   <prolog>
     <metadata>
       <audience type="" job="" experiencelevel=""/>
@@ -10,5 +10,11 @@
     </metadata>
   </prolog>
   <conbody>
+    <hazardstatement id="hazardstatement_hjw_1wh_llc" conkeyref="test.sh.warn/beispiel">
+      <messagepanel id="messagepanel_ijw_1wh_llc">
+        <typeofhazard/>
+        <howtoavoid/>
+      </messagepanel>
+    </hazardstatement>
   </conbody>
 </concept>
