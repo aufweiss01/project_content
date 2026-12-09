@@ -10,11 +10,6 @@
     </metadata>
   </prolog>
   <conbody>
-    <hazardstatement id="hazardstatement_hjw_1wh_llc" conkeyref="test.sh.warn/beispiel">
-      <messagepanel id="messagepanel_ijw_1wh_llc">
-        <typeofhazard>There is a danger.</typeofhazard>/>
-        <howtoavoid>Do something.</howtoavoid>/>
-      </messagepanel>
-    </hazardstatement>
+    <p>Hier schreibe ich jetzt etwas, um zu prüfen, ob es funktioniert.</p>
   </conbody>
 </concept>
