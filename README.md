@@ -445,3 +445,5 @@ blockiert den Pull Request, obwohl das Topic korrekt ist. Maps mit
 Verweisen in andere Ordner (z. B. `reference_collection.ditamap` mit
 eingebundenem B) erzeugen `[DOTJ036W]` (nur Warnung). Die Prüfung über
 die Hauptmap ist davon nicht betroffen.
+
+Test DITA-016
