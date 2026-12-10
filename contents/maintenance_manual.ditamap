@@ -2,7 +2,6 @@
 <!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 1.3 Map//EN" "map.dtd">
 <map xml:lang="de-DE">
   <title>product_content</title>
-  <keydef keys="test.key"><topicmeta><linktext conkeyref="missing.key/example"/></topicmeta></keydef>
   <topicmeta>
     <othermeta name="doc-id" content=""/>
     <othermeta name="doc-type" content=""/>
