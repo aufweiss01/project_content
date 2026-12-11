@@ -10,11 +10,10 @@
     </metadata>
   </prolog>
   <conbody>
-    <hazardstatement id="hazardstatement_hjw_1wh_llc" conkeyref="test.sh.warn/beispiel">
-      <messagepanel id="messagepanel_ijw_1wh_llc">
-        <typeofhazard/>
-        <howtoavoid/>
-      </messagepanel>
-    </hazardstatement>
+    <ul>
+      <li><xref href="https://www.wikipedia.org/dita-linktest-missing-page" format="html" scope="external"/></li>
+      <li><xref href="https://www.example.invalid/" format="html" scope="external"/></li>
+      <li><xref href="https://10.255.255.1/" format="html" scope="external"/></li>
+    </ul>
   </conbody>
 </concept>
