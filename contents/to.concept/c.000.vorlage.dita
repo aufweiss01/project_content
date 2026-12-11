@@ -11,8 +11,6 @@
   </prolog>
   <conbody>
     <ul>
-      <li><xref href="https://www.wikipedia.org/dita-linktest-missing-page" format="html" scope="external"/></li>
-      <li><xref href="https://www.example.invalid/" format="html" scope="external"/></li>
       <li><xref href="https://10.255.255.1/" format="html" scope="external"/></li>
     </ul>
   </conbody>
