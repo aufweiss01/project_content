@@ -1,0 +1,258 @@
+name: validate
+
+# Triggers (configuration protocol, section 6):
+# - pull_request on develop: check before the merge. Module D checks only
+#   the .dita/.ditamap files changed in the pull request and is skipped
+#   if there are none.
+# - pull_request on main: pull requests from develop or hotfix/*. The
+#   file list for module D (git diff base.sha..head.sha) is still useful:
+#   for hotfix/* these are exactly the hotfix changes not yet checked,
+#   for develop the changes since the last state of main.
+#   If the pull request changes the state of submodule B, module D also
+#   checks all files of B (DITA-053).
+# - push on develop: full check after the merge (module D checks all
+#   files, B included).
+#
+# Jobs (DITA-016):
+# - validate: modules C and D, mandatory for every repo. Required check
+#   in develop-protect and main-protect.
+# - metadata (E), terminology (F), naming (Q): optional, switched on by
+#   the repository variables USE_MODULE_E / USE_MODULE_F / USE_MODULE_Q
+#   (value true). The condition is on the job, not on a step: GitHub
+#   resolves every "uses:" of a job that runs, even for skipped steps,
+#   but a skipped job resolves nothing. A switched-off module therefore
+#   does not need to exist as a repository. A skipped job reports
+#   "skipped", which counts as passed for required checks.
+# - The optional jobs have no "needs:": they run in parallel to validate,
+#   so all findings appear in one run. Each job checks out the repository
+#   itself.
+#
+# The account name in the "uses:" lines (account holding modules C to Q)
+# is inserted by modul_a.bat when the repo is created (prompt or
+# parameter); the template contains only a placeholder. It cannot be set
+# by an expression in "uses:" (GitHub restriction).
+#
+# Paths: contents of A under contents/ (main maps: every .ditamap directly
+# under contents/, e.g. contents/project_content.ditamap; names map
+# contents/maps/project.names.ditamap); B as a submodule under
+# contents/shared/ (names map contents/shared/contents/maps/sh.names.ditamap,
+# termbase contents/shared/termbase.sh.tbx).
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop]
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          # Public repos work without a stored key (fallback to the
+          # automatic github.token); private use via SUBMODULE_PAT.
+          token: ${{ secrets.SUBMODULE_PAT || github.token }}
+
+      - name: Check whether shared_content (B) is included
+        id: shared-check
+        run: |
+          if [ -f "contents/shared/contents/maps/sh.names.ditamap" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # A wins for names defined in both names maps (section 6,
+      # companyname override). Overwrites project.names.ditamap only in the
+      # checkout of this run, never in the repo.
+      - name: Merge names from A and B (merge_names.py)
+        if: steps.shared-check.outputs.present == 'true'
+        run: |
+          python merge_names.py --a contents/maps/project.names.ditamap --b contents/shared/contents/maps/sh.names.ditamap
+
+      # Main maps (protocol section 7 A, DITA-036/DITA-055): every .ditamap
+      # directly under contents/, except test maps contents/test.*.ditamap.
+      # Subfolders are not searched: maps/ holds sub-maps, B lies under
+      # contents/shared/. The location is the only place where main maps
+      # are maintained - there is no list in this file. The names are
+      # passed to module C separated by spaces, so they may only contain
+      # letters, digits, ".", "_" and "-".
+      - name: Determine main maps
+        id: main-maps
+        run: |
+          shopt -s nullglob
+          safe() { printf '%s' "$1" | tr -c 'A-Za-z0-9._/-' '?'; }
+          MAPS=()
+          for MAP in contents/*.ditamap; do
+            NAME="${MAP#contents/}"
+            if [[ "$NAME" == test.* ]]; then
+              echo "Test map skipped: $(safe "$MAP")"
+              continue
+            fi
+            if [[ ! "$NAME" =~ ^[A-Za-z0-9._-]+$ ]]; then
+              echo "::error::Main map name not allowed: $(safe "$MAP"). Only letters, digits, '.', '_' and '-' are allowed (no spaces)."
+              exit 1
+            fi
+            MAPS+=("$MAP")
+          done
+          if [ "${#MAPS[@]}" -eq 0 ]; then
+            echo "::error::No main map found. Expected at least one .ditamap file directly under contents/ (test maps contents/test.*.ditamap do not count)."
+            exit 1
+          fi
+          echo "Main maps (${#MAPS[@]}): ${MAPS[*]}"
+          echo "files=${MAPS[*]}" >> "$GITHUB_OUTPUT"
+
+      # root: every main map is checked transitively on its own
+      # (dita_validation v3.0.0, DITA-055).
+      # exclude (dita_validation v2.0.0, DITA-011): the single-file loop
+      # skips submodule B - B checks itself in its own pipeline. The
+      # transitive check from the main maps still covers everything A
+      # includes from B. Without B the value stays empty.
+      - name: Module C - DTD and reference check
+        uses: aufweiss01/dita_validation/.github/actions/validate@v3.0.0
+        with:
+          path: .
+          root: ${{ steps.main-maps.outputs.files }}
+          exclude: ${{ steps.shared-check.outputs.present == 'true' && 'contents/shared' || '' }}
+
+      # Pull request: only the changed .dita/.ditamap files (deleted files
+      # excluded); if the pull request changes the state of submodule B,
+      # also the folder contents/shared (D checks all files of B, DITA-053).
+      # Nothing to check: run=false, module D is skipped - an empty file
+      # list would switch D to the full check.
+      # Push: run=true with an empty list, D checks all files (B included).
+      - name: Determine files for module D
+        id: link-mode
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SHARED_PRESENT: ${{ steps.shared-check.outputs.present }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            FILES=$(git diff --name-only --diff-filter=d "$BASE_SHA" "$HEAD_SHA" -- '*.dita' '*.ditamap' | tr '\n' ' ' | sed 's/ *$//')
+            if [ "$SHARED_PRESENT" = "true" ] && [ -n "$(git diff --name-only "$BASE_SHA" "$HEAD_SHA" -- contents/shared)" ]; then
+              echo "Submodule B (contents/shared) changed in this pull request - module D also checks all files of B."
+              FILES="${FILES:+$FILES }contents/shared"
+            fi
+            if [ -z "$FILES" ]; then
+              echo "No .dita or .ditamap file changed in this pull request - module D is skipped."
+              echo "run=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "Module D checks the changed files: $FILES"
+              echo "run=true" >> "$GITHUB_OUTPUT"
+              echo "files=$FILES" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "Event $EVENT_NAME - module D checks all files."
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "files=" >> "$GITHUB_OUTPUT"
+          fi
+
+      # link_validation v2.0.0 (DITA-053): broken links block (HTTP 404/410,
+      # unknown domain, invalid address), temporary problems are warnings.
+      # shared-path: links of B are checked as well; a link key of B that
+      # A defines again is skipped (A wins). Without B the value is empty.
+      - name: Module D - link check
+        if: steps.link-mode.outputs.run == 'true'
+        uses: aufweiss01/link_validation/.github/actions/validate@v2.0.0
+        with:
+          path: .
+          files: ${{ steps.link-mode.outputs.files }}
+          shared-path: ${{ steps.shared-check.outputs.present == 'true' && 'contents/shared' || '' }}
+          timeout: '10'
+
+  metadata:
+    if: vars.USE_MODULE_E == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          token: ${{ secrets.SUBMODULE_PAT || github.token }}
+
+      - name: Check whether shared_content (B) is included
+        id: shared-check
+        run: |
+          if [ -f "contents/shared/contents/maps/sh.names.ditamap" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Module E - metadata check
+        uses: aufweiss01/metadata_validation/.github/actions/validate@v1.0.0
+        with:
+          pfad-a: .
+          pfad-b: ${{ steps.shared-check.outputs.present == 'true' && 'contents/shared' || '' }}
+
+  terminology:
+    if: vars.USE_MODULE_F == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          token: ${{ secrets.SUBMODULE_PAT || github.token }}
+
+      - name: Check whether shared_content (B) is included
+        id: shared-check
+        run: |
+          if [ -f "contents/shared/contents/maps/sh.names.ditamap" ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      # The termbase of A is found by its file extension, not by its name
+      # (protocol section 4: modules find files by location, extension or
+      # input, never by a name pattern): exactly one file *.tbx in the
+      # repository root, its name is free. None or several: stop with a
+      # message.
+      - name: Find termbase of A (one *.tbx file in the repository root)
+        id: termbase
+        run: |
+          shopt -s nullglob
+          FOUND=(*.tbx)
+          if [ "${#FOUND[@]}" -eq 0 ]; then
+            echo "::error::No termbase found. Expected exactly one *.tbx file in the repository root (e.g. termbase.tbx)."
+            exit 1
+          fi
+          if [ "${#FOUND[@]}" -gt 1 ]; then
+            echo "::error::Several termbases found: ${FOUND[*]}. Allowed is exactly one *.tbx file in the repository root."
+            exit 1
+          fi
+          echo "Termbase of A: ${FOUND[0]}"
+          echo "file=${FOUND[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Module F - terminology check
+        uses: aufweiss01/terminology_validation/.github/actions/validate@v1.0.0
+        with:
+          projekt-termbase: ${{ steps.termbase.outputs.file }}
+          geteilte-termbase: ${{ steps.shared-check.outputs.present == 'true' && 'contents/shared/termbase.sh.tbx' || '' }}
+          pfad: .
+
+  # Q checks only the files of A; B is excluded and checks itself. If B
+  # is not included, Q only notes that contents/shared does not exist.
+  # No submodule checkout needed.
+  naming:
+    if: vars.USE_MODULE_Q == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Module Q - naming check
+        uses: aufweiss01/naming_validation/.github/actions/validate@v1.0.0
+        with:
+          repo: project
+          path: .
+          exclude: contents/shared
+
+# G/H (publishing) are explicitly NOT part of this file (section 6) -
+# separate publish workflow (DITA-022).

@@ -12,20 +12,20 @@ Modul B (`shared_content`). Der Name dieses Repos ist frei wählbar
   bezogene Schlüssel (`contents/maps/`), eigene Default-Werte für
   Metadaten (`metadata/valuelists.xml`) und Gestaltung
   (`publishing/design-values.xml`), produktspezifische Terminologie
-  (`termbase*.tbx`), Zusammenführen der Namen aus A und B
+  (eine Datei `*.tbx` im Repo-Root), Zusammenführen der Namen aus A und B
   (`merge_names.py`) bei eingebundenem B.
 - **Nicht zuständig:** DTD-/Referenzprüfung (Modul C), Linkprüfung (D),
-  Metadaten-Regelprüfung (E), Terminologieprüfung (F), PDF-/HTML-
-  Publikation (G/H) – A ruft diese Module auf, implementiert ihre Logik
-  aber nicht selbst. Titelseite, Impressum und kundenweite Warnhinweise
-  liegen in B.
+  Metadaten-Regelprüfung (E), Terminologieprüfung (F), Benennungsprüfung
+  (Q), PDF-/HTML-Publikation (G/H) – A ruft diese Module auf,
+  implementiert ihre Logik aber nicht selbst. Titelseite, Impressum und
+  kundenweite Warnhinweise liegen in B.
 
 ## Struktur
 
 ```
 [kennzeichen]_content/              bzw. project_content/ (Name frei änderbar)
 ├── .github/
-│   ├── workflows/validate.yml      Pipeline (Module C–F)
+│   ├── workflows/validate.yml      Pipeline (Module C, D; optional E, F, Q)
 │   ├── workflows/branch_guard.yml  Aufruf des Wächters aus Modul J
 │   └── CODEOWNERS
 ├── contents/
@@ -44,7 +44,7 @@ Modul B (`shared_content`). Der Name dieses Repos ist frei wählbar
 │   ├── to.task/                    t.000.vorlage.dita
 │   ├── to.troubleshooting/         ts.000.vorlage.dita
 │   ├── shared/                     B als Submodul (optional, siehe unten)
-│   └── project_content.ditamap     Hauptmap (fester Name)
+│   └── project_content.ditamap     Hauptmap (Name frei, weitere möglich)
 ├── metadata/valuelists.xml         Default-Wertelisten für Modul E
 ├── publishing/design-values.xml    Default-Gestaltungswerte für G und H
 ├── .ditaotrc                       Schutz vor dem Überschreiben durch DITA-OT
@@ -110,6 +110,18 @@ G) entsteht aber erst, wenn mindestens ein eigenes Topic eingetragen ist.
   zeigt sie auf Titelseite und Impressum), die Verweise auf Titelseite
   und Impressum aus B (auskommentiert, siehe unten), die Sammel-Map,
   die Beziehungstabelle und Ihre Topics.
+- **Mehrere Dokumente (Hauptmaps):** Jede `.ditamap` direkt unter
+  `contents/` ist eine Hauptmap, also ein eigenes Dokument (z. B.
+  Betriebs- und Wartungsanleitung aus gemeinsamen Topics). Ein weiteres
+  Dokument legen Sie als Kopie der vorhandenen Hauptmap mit neuem Namen
+  an. Der Name ist frei; erlaubt sind Buchstaben, Ziffern, `.`, `_` und
+  `-` (keine Leerzeichen). Teil-Maps gehören nach `contents/maps/`, nicht
+  direkt unter `contents/`. Die Pipeline findet alle Hauptmaps selbst
+  und prüft jede einzeln im Mapkontext (Modul C); eine Liste müssen Sie
+  nicht pflegen.
+- **Test-Maps** für eigene Probeläufe legen Sie als
+  `contents/test.[name].ditamap` an. Sie gelten nicht als Hauptmap und
+  werden von der Pipeline übersprungen. Vor dem Commit löschen.
 - **`contents/maps/reference_collection.ditamap`** bündelt alle Maps mit
   Schlüsseln: Namen, Bilder und Links aus A, dazu die Maps aus B
   (auskommentiert). Neue Schlüssel-Maps hier eintragen, nicht in der
@@ -207,8 +219,8 @@ Das Skript nimmt **drei Werte**, als Parameter oder per Abfrage beim
 Start:
 
 1. **Konto der Module** (Parameter 1): das GitHub-Konto, in dem die Module
-   C bis J liegen. Der Name wird automatisch in die fünf `uses:`-Zeilen
-   (`validate.yml`, `branch_guard.yml`) eingesetzt.
+   C bis Q liegen. Der Name wird automatisch in die sechs `uses:`-Zeilen
+   (fünf in `validate.yml`, eine in `branch_guard.yml`) eingesetzt.
 2. **Code Owner** (Parameter 2): ein oder mehrere GitHub-Handles, die
    Pull Requests freigeben dürfen, durch Leerzeichen getrennt und in
    Anführungszeichen. Leer bzw. Enter = Konto aus Parameter 1. Alle
@@ -239,6 +251,7 @@ Für das Einsetzen wird PowerShell benötigt (unter Windows vorhanden).
   Prolog absichtlich leer – redaktionell befüllen.
 - `metadata/valuelists.xml`: Werte für `@product` festlegen
   (Namenskonvention als Kommentar in der Datei).
+- Optionale Prüfmodule einschalten (siehe „Optionale Module einschalten“).
 - Ggf. B einbinden (siehe oben); Branch-Schutz einrichten (siehe unten).
 
 ## Namen nachträglich ändern
@@ -254,13 +267,14 @@ anderen ab; **Workflows müssen nicht angepasst werden.**
   alte Adresse weiter; den lokalen Verweis trotzdem aktualisieren:
   `git remote set-url origin https://github.com/[konto]/[neuer-name].git`.
 - **Termbase:** mit `git mv` umbenennen, z. B.
-  `git mv termbase.tbx termbase.produktfamilie_x.tbx`. Der Name muss mit
-  `termbase` beginnen und auf `.tbx` enden; im Repo-Root darf genau eine
-  solche Datei liegen. `validate.yml` sucht die Datei über dieses Muster
-  selbst und bricht bei keiner oder mehreren Dateien mit einer Meldung ab.
-- **Nicht umbenennen:** die Hauptmap `contents/project_content.ditamap`
-  (fester Name, wird von `validate.yml` verwendet). Den Produktnamen
-  tragen Sie im Map-Titel ein.
+  `git mv termbase.tbx termbase.produktfamilie_x.tbx`. Der Name ist frei,
+  er muss nur auf `.tbx` enden; im Repo-Root darf genau eine Datei
+  `*.tbx` liegen. `validate.yml` sucht die Datei über die Endung selbst
+  und bricht bei keiner oder mehreren Dateien mit einer Meldung ab.
+- **Hauptmap:** darf mit `git mv` umbenannt werden, solange sie direkt
+  unter `contents/` bleibt und nur Buchstaben, Ziffern, `.`, `_` und `-`
+  enthält. `validate.yml` findet jede `.ditamap` direkt unter
+  `contents/` selbst. Den Produktnamen tragen Sie im Map-Titel ein.
 
 ## Schutz vor dem Überschreiben (`.ditaotrc`)
 
@@ -344,21 +358,58 @@ Lokal nicht ausführen – sonst ist A's Names-Map überschrieben (mit
 ## CI/CD-Pipeline (`validate.yml`)
 
 Trigger: `pull_request` auf `develop` und `main` (Prüfung vor dem Merge)
-und `push` auf `develop` (vollständiger Scan nach dem Merge). Bei Pull
-Requests gegen `main` ist der Job `validierung` erforderlicher Check.
+und `push` auf `develop` (vollständiger Scan nach dem Merge).
+
+Die Pipeline besteht aus vier Jobs. Jeder Job erscheint in GitHub als
+eigener Check mit seinem Namen:
+
+| Job (Check) | Module | Läuft |
+|---|---|---|
+| `validate` | C und D | immer |
+| `metadata` | E | nur, wenn `USE_MODULE_E` = `true` |
+| `terminology` | F | nur, wenn `USE_MODULE_F` = `true` |
+| `naming` | Q | nur, wenn `USE_MODULE_Q` = `true` |
+
+Die optionalen Jobs laufen parallel zu `validate`. Ein abgeschaltetes
+Modul wird gar nicht erst geladen; sein Job erscheint als „übersprungen“
+(grauer Kreis) und gilt für GitHub als bestanden.
+
+**Job `validate`:**
 
 | Schritt | Was |
 |---|---|
 | B eingebunden? | prüft `contents/shared/contents/maps/sh.names.ditamap` |
 | `merge_names.py` | nur bei eingebundenem B |
-| Modul C | `root: contents/project_content.ditamap`, immer voller Lauf |
-| Modul D | geänderte Dateien bzw. alle (je nach Event) |
-| Modul E | optional (`vars.USE_MODULE_E`), `pfad-b: contents/shared` bei eingebundenem B |
-| Termbase ermitteln | genau eine Datei `termbase*.tbx` im Repo-Root, sonst Abbruch |
-| Modul F | optional (`vars.USE_MODULE_F`), Termbase von A und ggf. `contents/shared/termbase.sh.tbx` |
+| Hauptmaps ermitteln (`Determine main maps`) | jede `.ditamap` direkt unter `contents/`, außer `contents/test.*.ditamap`; keine Hauptmap oder unzulässige Zeichen im Namen: Abbruch mit Meldung |
+| Modul C | `root`: alle Hauptmaps, jede einzeln im Mapkontext geprüft; immer voller Lauf; Einzeldatei-Prüfung ohne `contents/shared` |
+| Dateien für Modul D | Pull Request: geänderte `.dita`/`.ditamap` (ohne gelöschte); Push: alle |
+| Modul D | Pull Request ohne geänderte `.dita`/`.ditamap`: übersprungen (grauer Kreis am Schritt); sonst nur die geänderten Dateien; Push: alle Dateien |
 
-Den Kontonamen in den vier `uses:`-Zeilen setzt `modul_a.bat` ein. G/H
-(Publish) sind ausdrücklich **nicht** Teil dieser Datei.
+**Job `metadata`:** Modul E, `pfad-b: contents/shared` bei eingebundenem B.
+
+**Job `terminology`:** sucht die Termbase von A (genau eine Datei `*.tbx`
+im Repo-Root, Name frei; keine oder mehrere: Abbruch mit Meldung) und ruft
+Modul F mit dieser Termbase und ggf. `contents/shared/termbase.sh.tbx` auf.
+
+**Job `naming`:** Modul Q mit `repo: project`; `contents/shared` wird
+ausgeschlossen (B prüft sich selbst).
+
+Den Kontonamen in den fünf `uses:`-Zeilen setzt `modul_a.bat` ein. G/H
+(Publish) sind ausdrücklich **nicht** Teil dieser Datei. Versionen: C
+`v3.0.0`, D, E, F und Q `v1.0.0`.
+
+### Optionale Module einschalten
+
+E, F und Q werden je Repo über eine Repository-Variable eingeschaltet:
+
+1. Im Repo auf GitHub: **Settings > Secrets and variables > Actions**,
+   Registerkarte **Variables**.
+2. **New repository variable**: Name `USE_MODULE_E` (bzw. `USE_MODULE_F`,
+   `USE_MODULE_Q`), Wert `true` (klein geschrieben). Speichern.
+3. Abschalten: Variable löschen oder auf einen anderen Wert setzen.
+
+Die Änderung wirkt ab dem nächsten Lauf. Ein Modul muss als Repo nur
+existieren, wenn es eingeschaltet ist.
 
 ## Branch-Schutz und externe Partner
 
@@ -382,6 +433,18 @@ Geschützt wird über zwei Mechanismen: Rulesets mit Code-Owner-Freigabe
   erforderlichen Checks). Kein Checkout von Pull-Request-Code. Erlaubte
   Quellbranches: Standardwert aus Modul J (`develop,hotfix/*`).
 
+**Erforderliche Checks:**
+
+| Ruleset | Erforderliche Checks |
+|---|---|
+| `develop-protect` | `validate`, `metadata`, `terminology`, `naming` |
+| `main-protect` | `validate`, `metadata`, `terminology`, `naming`, `branch-guard` |
+
+Die Checks der optionalen Module werden immer eingetragen, auch wenn das
+Modul abgeschaltet ist: Ein übersprungener Job gilt als bestanden. So
+blockiert ein eingeschaltetes Modul bei einem Fehler den Merge, ohne dass
+die Rulesets beim Ein- oder Ausschalten geändert werden müssen.
+
 **Einrichtung durch den Administrator – Reihenfolge einhalten:**
 
 1. **Standardbranch** auf `develop` stellen (Settings > General >
@@ -392,8 +455,8 @@ Geschützt wird über zwei Mechanismen: Rulesets mit Code-Owner-Freigabe
    `main` liegen. Der Wächter läuft bei diesem ersten Pull Request noch
    nicht – `pull_request_target` liest die Workflow-Datei vom Zielbranch,
    und dort liegt sie erst nach diesem Merge.
-4. Erst danach in `main-protect` die Checks `validierung` und
-   `branch-guard` als erforderlich eintragen – sie stehen erst nach einem
+4. Erst danach in `develop-protect` und `main-protect` die Checks laut
+   Tabelle oben als erforderlich eintragen – sie stehen erst nach einem
    ersten Lauf zur Auswahl.
 5. `develop-protect` und `main-protect`: Code-Owner-Freigabe verlangen,
    1 Freigabe. Bypass nur für die Rolle „Repository admin“, Modus „nur
