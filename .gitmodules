@@ -1,4 +1,3 @@
-[submodule "shared"]
-	path = shared
+[submodule "contents/shared"]
+	path = contents/shared
 	url = https://github.com/aufweiss01/shared_content.git
-	branch = develop

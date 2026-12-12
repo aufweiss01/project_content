@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 1.3 Map//EN" "map.dtd">
+<map xml:lang="de-DE">
+  <title>Images</title>
+  <!-- Muster - je Bild ein keydef, Pfad relativ zu dieser Map:
+  <keydef keys="[schluessel]" href="../images/im.001.[thema].png" format="png"/>
+       Schluessel nicht mit sh. beginnen lassen (reserviert fuer shared_content).
+       Das Warnsymbol kommt aus shared_content: keyref="sh.im.warn". -->
+</map>

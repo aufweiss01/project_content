@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE map PUBLIC "-//OASIS//DTD DITA 1.3 Map//EN" "map.dtd">
+<map xml:lang="de-DE">
+  <title>product_content</title>
+  <topicmeta>
+    <othermeta name="doc-id" content=""/>
+    <othermeta name="doc-type" content=""/>
+  </topicmeta>
+  <!-- Titelseite und Impressum aus shared_content. Erst einkommentieren,
+       wenn B unter contents/shared/ eingebunden ist (siehe README). -->
+  <topicref href="shared/contents/to.concept/c.sh.001.titlepage.dita" outputclass="titlepage" toc="no"/>
+  <topicref href="shared/contents/to.concept/c.sh.002.imprint.dita" outputclass="imprint"/>
+  <mapref href="maps/reference_collection.ditamap"/>
+  <mapref href="maps/relationship_table.ditamap"/>
+  <!-- Eigene Topics hier per topicref eintragen, z. B.:
+       <topicref href="to.task/t.001.filter_wechseln.dita"/> -->
+</map>
