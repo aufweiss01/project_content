@@ -1,8 +1,17 @@
-# Code Owner fuer dieses Produktrepo (Modul A), von modul_a.bat erzeugt.
-# Bei Organisationen ggf. durch ein Team ersetzen (@organisation/team).
-# Wirksam ist immer die CODEOWNERS-Datei auf dem Zielbranch des Pull
-# Requests - sie muss daher auf develop UND auf main liegen.
-# Die letzte passende Zeile gewinnt: /.github/ ist eigens aufgefuehrt,
-# damit Workflows spaeter einem anderen Owner zugeordnet werden koennen.
-* @aufweiss01
+# Code owners for this product repo (module A).
+# Only technical files need a review by a code owner. Pure content
+# changes (contents/ except the submodule, termbase) can be merged into
+# develop without an approval; the automatic checks still have to pass.
+# contents/shared and .gitmodules: a different state or source of
+# shared_content (B) needs the approval of a code owner.
+# Merges into main are restricted to administrators by the ruleset
+# main-protect (Restrict updates).
+# GitHub reads this file from the target branch of a pull request, so it
+# must be on develop and on main.
 /.github/ @aufweiss01
+/.gitmodules @aufweiss01
+/contents/shared @aufweiss01
+/merge_names.py @aufweiss01
+/.ditaotrc @aufweiss01
+/metadata/ @aufweiss01
+/publishing/ @aufweiss01
