@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE concept PUBLIC "-//OASIS//DTD DITA 1.3 Concept//EN" "concept.dtd">
+<concept id="c.903" product="x200" xml:lang="de-DE">
+  <title>Test Metadaten: prodinfo, erwartet rot</title>
+  <prolog>
+    <metadata>
+      <audience type="user" job="operation"/>
+      <prodinfo><prodname>X200</prodname><vrmlist><vrm version="1.0"/></vrmlist></prodinfo>
+      <othermeta name="component" content=""/>
+      <othermeta name="status" content="draft"/>
+    </metadata>
+  </prolog>
+  <conbody>
+    <p>Testdatei zu DITA-056, nach dem Test entfernen.</p>
+  </conbody>
+</concept>

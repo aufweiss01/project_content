@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE valuelist-set SYSTEM "valuelists.dtd">
 <valuelist-set>
+  <!-- Values: lowercase letters, digits, "_", "-" and "." only; no spaces.
+       Use "." sparingly, only to separate a parent from a more specific value,
+       e.g. product "x200" and its variant "xl" as value "x200.xl". -->
   <valuelist field="status">
     <value name="draft"/>
     <value name="in-review"/>
@@ -15,9 +18,36 @@
     <value name="translation-approved"/>
     <value name="outdated"/>
   </valuelist>
-  <!-- product: keine festen Werte, Namenskonvention: klein
-geschrieben, Wortgrenzen mit Unterstrich, abgeleitet vom
-prodname-Wert. Beispiel: prodname "Muster Anlage X200" wird zu
-product "muster_anlage_x200". Werte je Kundenprojekt festlegen,
-siehe modul_e_valuelists_vorschlag_v18.md, Abschnitt 3. -->
+  <valuelist field="audience-type">
+    <value name="transporter"/>
+    <value name="installer"/>
+    <value name="setup_technician"/>
+    <value name="configurator"/>
+    <value name="administrator"/>
+    <value name="user"/>
+    <value name="service_personnel"/>
+  </valuelist>
+  <valuelist field="audience-job">
+    <value name="transport"/>
+    <value name="packing"/>
+    <value name="moving"/>
+    <value name="installation"/>
+    <value name="unpacking"/>
+    <value name="assembly"/>
+    <value name="commissioning"/>
+    <value name="operation"/>
+    <value name="configuration"/>
+    <value name="adjustment"/>
+    <value name="cleaning"/>
+    <value name="maintenance"/>
+    <value name="troubleshooting"/>
+    <value name="repair"/>
+    <value name="decommissioning"/>
+    <value name="disposal"/>
+  </valuelist>
+  <valuelist field="product">
+    <value name="x200">
+      <value name="x200.xl"/>
+    </value>
+  </valuelist>
 </valuelist-set>

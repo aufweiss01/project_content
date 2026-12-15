@@ -184,11 +184,15 @@ jobs:
             echo "present=false" >> "$GITHUB_OUTPUT"
           fi
 
+      # metadata_validation v2.0.0 (DITA-056): topics below shared-path
+      # count as topics of B. exclude: the topic templates of B contain
+      # placeholders on purpose.
       - name: Module E - metadata check
-        uses: aufweiss01/metadata_validation/.github/actions/validate@v1.0.0
+        uses: aufweiss01/metadata_validation/.github/actions/validate@v2.0.0
         with:
-          pfad-a: .
-          pfad-b: ${{ steps.shared-check.outputs.present == 'true' && 'contents/shared' || '' }}
+          project-path: .
+          shared-path: ${{ steps.shared-check.outputs.present == 'true' && 'contents/shared' || '' }}
+          exclude: ${{ steps.shared-check.outputs.present == 'true' && 'contents/shared/templates' || '' }}
 
   terminology:
     if: vars.USE_MODULE_F == 'true'
